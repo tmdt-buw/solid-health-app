@@ -29,6 +29,8 @@ import "./auth.css";
 import "./LanguageSelect.css";
 import "./standalone.css";
 
+const LEGACY_GOOGLE_SYNC_ENABLED = process.env.REACT_APP_GOOGLE_FIT_LEGACY_SYNC !== 'false';
+
 const AUTH_BRIDGE_KEY = "__SOLID_DATASPACE_AUTH__";
 
 type SolidFetch = typeof fetch;
@@ -247,7 +249,7 @@ export default function App({
 
     (async () => {
       try {
-        await syncGoogleToPod(podBaseUrl, googleToken, metricSel, solidFetch);
+        if (LEGACY_GOOGLE_SYNC_ENABLED) await syncGoogleToPod(podBaseUrl, googleToken, metricSel, solidFetch);
       } catch (e) {
         console.warn("Sync after login failed:", e);
       }
@@ -305,7 +307,7 @@ export default function App({
       localStorage.setItem("fitMetricSel", JSON.stringify(metricSel));
 
       if (podBaseUrl && solidFetch) {
-        await syncGoogleToPod(podBaseUrl, token, metricSel, solidFetch);
+        if (LEGACY_GOOGLE_SYNC_ENABLED) await syncGoogleToPod(podBaseUrl, token, metricSel, solidFetch);
         await loadAll(podBaseUrl, solidFetch, metricSel);
       }
     },

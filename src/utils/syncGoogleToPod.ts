@@ -32,33 +32,34 @@ export async function syncGoogleToPod(
       }))
     : [];
 
-  const jobs: Promise<any>[] = [];
+  // The worker is the sole writer of the three detailed tour interval files.
+  const jobs: Promise<void>[] = [];
 
-  if (selected.steps) {
+  if (selected.steps && steps.length) {
     jobs.push(
       saveFitDataToPod(fetcher, podBaseUrl, "steps.ttl", "steps", steps)
     );
   }
 
-  if (selected.calories) {
+  if (selected.calories && calories.length) {
     jobs.push(
       saveFitDataToPod(fetcher, podBaseUrl, "calories.ttl", "calories", calories)
     );
   }
 
-  if (selected.heartRate) {
+  if (selected.heartRate && heartRates.length) {
     jobs.push(
       saveFitDataToPod(fetcher, podBaseUrl, "heartRates.ttl", "heartRate", heartRates)
     );
   }
 
-  if (selected.weight) {
+  if (selected.weight && weights.length) {
     jobs.push(
       saveFitDataToPod(fetcher, podBaseUrl, "weight.ttl", "weight", weights)
     );
   }
 
-  if (selected.sleep) {
+  if (selected.sleep && sleep.length) {
     jobs.push(
       saveFitDataToPod(fetcher, podBaseUrl, "sleep.ttl", "sleepHours", sleep)
     );
