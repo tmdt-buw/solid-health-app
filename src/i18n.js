@@ -27,7 +27,7 @@ const enToDe = {
   Confirm: "Bestätigen",
   Connected: "Verbunden",
   "Loading...": "Wird geladen...",
-  "Health App": "Gesundheits-App",
+  "Health App": "Solid Gesundheits-App",
   "Solid login is managed by Solid Dataspace": "Die Solid-Anmeldung wird von Solid Dataspace verwaltet",
   "Please log in in the main Solid Dataspace application. This app will automatically reuse the same Solid session.":
     "Bitte melde dich in der Hauptanwendung Solid Dataspace an. Diese App nutzt automatisch dieselbe Solid-Sitzung.",
@@ -63,9 +63,9 @@ const enToDe = {
     "Wähle, welche Gesundheitsmetriken synchronisiert und in deinem Solid-Pod gespeichert werden dürfen.",
   "Pod storage": "Pod-Speicher",
   "Health App will create this folder if it does not exist and store the selected Google Fit data there.":
-    "Die Gesundheits-App erstellt diesen Ordner, falls er nicht existiert, und speichert dort die ausgewählten Google-Fit-Daten.",
+    "Die Solid Gesundheits-App erstellt diesen Ordner, falls er nicht existiert, und speichert dort die ausgewählten Google-Fit-Daten.",
   "I agree that Health App may create the health/ folder in my Solid Pod and store the selected metrics there.":
-    "Ich stimme zu, dass die Gesundheits-App den Ordner health/ in meinem Solid-Pod erstellen und die ausgewählten Metriken dort speichern darf.",
+    "Ich stimme zu, dass die Solid Gesundheits-App den Ordner health/ in meinem Solid-Pod erstellen und die ausgewählten Metriken dort speichern darf.",
   Connect: "Verbinden",
   "Select Google Fit data": "Google-Fit-Daten auswählen",
   "Disconnect Google Fit? New data will no longer be synchronized.":
@@ -73,6 +73,9 @@ const enToDe = {
   "Solid Logout": "Von Solid abmelden",
   "Google Logout": "Von Google abmelden",
   "Delete data": "Daten löschen",
+  "Delete all stored data for this metric from your Pod?": "Alle gespeicherten Daten für diesen Messwert aus deinem Pod löschen?",
+  "The action failed. Please try again.": "Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.",
+  Back: "Zurück",
   Steps: "Schritte",
   Calories: "Kalorien",
   Sleep: "Schlaf",

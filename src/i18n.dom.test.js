@@ -21,6 +21,22 @@ describe("UI translation boundaries", () => {
     }
   });
 
+  test("switches the app name in the heading, footer and browser tab", () => {
+    const originalTitle = document.title;
+    document.title = "Health App";
+    document.body.innerHTML = "<h1>Health App</h1><footer><span>Health App</span></footer>";
+    try {
+      for (const [language, name] of [["de", "Solid Gesundheits-App"], ["en", "Health App"]]) {
+        applyDocumentTranslations(language);
+        expect(document.title).toBe(name);
+        expect(document.querySelector("h1").textContent).toBe(name);
+        expect(document.querySelector("footer").textContent).toBe(name);
+      }
+    } finally {
+      document.title = originalTitle;
+    }
+  });
+
   test("keeps newly rendered descendants and direct subtree translation inside the data boundary", () => {
     document.body.innerHTML = '<section translate="no"><span id="data">Language</span></section><span id="ui">Language</span>';
     const data = document.querySelector("#data");

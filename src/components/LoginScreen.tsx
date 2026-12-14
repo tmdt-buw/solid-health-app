@@ -1,3 +1,5 @@
+import { useI18n } from "../i18n";
+import AccountEntry from "../standalone/AccountEntry";
 import LoginParticleCloud from "../standalone/LoginParticleCloud";
 import React, { FormEvent, useMemo, useState } from "react";
 import "../auth.css";
@@ -39,6 +41,7 @@ const normalizeIssuer = (value: string): string | null => {
 };
 
 const LoginScreen: React.FC<Props> = ({ onSolidLogin, languageControl = null }) => {
+  const { language } = useI18n();
   const [selected, setSelected] = useState(PROVIDERS[0].url);
   const [customIssuer, setCustomIssuer] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -162,6 +165,7 @@ const LoginScreen: React.FC<Props> = ({ onSolidLogin, languageControl = null }) 
 
             <footer className="solid-health-login__actions" data-standalone-login-actions>
               {languageControl}
+              <AccountEntry language={language} onLogin={onSolidLogin} disabled={submitting} />
               <button
                 className="solid-health-login__submit"
                 type="submit"

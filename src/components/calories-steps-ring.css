@@ -1,16 +1,6 @@
 /* src/components/calories-steps-ring.css */
 
-.ring-card{
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-  padding: 12px 12px 10px;
-  margin-bottom: var(--gap);
-
-  min-height: var(--ring-card-h);
-  height: var(--ring-card-h);
-
+.solid-health-app .ring-card{
   display:flex;
   flex-direction: column;
   justify-content: space-between;
@@ -19,16 +9,7 @@
   overflow: hidden;
 }
 
-.ring-card::before{
-  content:"";
-  position:absolute;
-  inset: -55% -25% auto -25%;
-  height: 110%;
-  background: radial-gradient(closest-side, rgba(249,115,22,.22), transparent 70%);
-  pointer-events:none;
-}
-
-.ring-row{
+.solid-health-app .ring-row{
   position: relative;
   z-index: 1;
   display:flex;
@@ -38,7 +19,7 @@
   flex-wrap: nowrap;
 }
 
-.ring{
+.solid-health-app .ring{
   position: relative;
   flex: 1 1 0;
   max-width: calc(50% - 6px);
@@ -49,24 +30,24 @@
   min-width: 0;
 }
 
-.ring-svg{ width: 92px; height: 92px; transform: rotate(-90deg); }
+.solid-health-app .ring-svg{ width: 92px; height: 92px; transform: rotate(-90deg); }
 
 /* Ring strokes für helles UI */
-.bg{
+.solid-health-app .bg{
   fill:none;
   stroke: rgba(2, 6, 23, .12);
   stroke-width:3.6;
 }
 
-.meter{
+.solid-health-app .meter{
   fill:none;
   stroke-linecap:round;
   stroke-width:3.6;
 }
-.meter.steps{    stroke:#4ebcdd; }   
-.meter.calories{ stroke:#897dfa; }   
+.solid-health-app .meter.steps{    stroke:#4ebcdd; }
+.solid-health-app .meter.calories{ stroke:#897dfa; }
 
-.ring-center{
+.solid-health-app .ring-center{
   position:absolute; inset:0;
   display:flex;
   flex-direction:column;
@@ -76,43 +57,43 @@
   text-align:center;
 }
 
-.ring-icon{
+.solid-health-app .ring-icon{
   display:flex;
   align-items:center;
   justify-content:center;
   opacity:.95;
-  color: rgba(15,23,42,.80);
+  color: var(--muted);
 }
 
-.ring-number{
-  font-weight:900;
+.solid-health-app .ring-number{
+  font-weight:700;
   font-size:18px;
   line-height:1;
   margin-top:2px;
   color: var(--text);
 }
 
-.ring-caption{
+.solid-health-app .ring-caption{
   font-size:12px;
   margin-top:2px;
-  color: rgba(15,23,42,.55);
-  font-weight: 800;
+  color: var(--muted);
+  font-weight: 600;
 }
 
-.ring-summary{
+.solid-health-app .ring-summary{
   position: relative;
   z-index: 1;
   display:flex;
   justify-content:space-between;
   font-size:12px;
-  color: rgba(15,23,42,.60);
+  color: var(--muted);
   margin-top:6px;
   padding:0 2px;
   font-weight: 700;
 }
 
 /* Kleinstgeräte: Ringe untereinander */
-@media (max-width: 360px){
-  .ring-row{ flex-wrap: wrap; }
-  .ring{ max-width:100%; }
+@container health-content (max-width: 270px){
+  .solid-health-app .ring-row{ flex-wrap: wrap; }
+  .solid-health-app .ring{ flex-basis:100%; max-width:100%; }
 }

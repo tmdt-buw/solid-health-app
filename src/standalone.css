@@ -1,8 +1,8 @@
 .solid-health-login,
 .solid-health-standalone-frame {
-  --standalone-ink: #0f172a;
-  --standalone-muted: #64748b;
-  --standalone-line: #dbe3f3;
+  --standalone-ink: #172c48;
+  --standalone-muted: #52647a;
+  --standalone-line: #c1ccdc;
   box-sizing: border-box;
   width: 100%;
   color: var(--standalone-ink);
@@ -34,7 +34,7 @@
   background:
     radial-gradient(circle at 20% 20%, #e0edff 0%, transparent 55%),
     radial-gradient(circle at 80% 0%, #f8f0ff 0%, transparent 45%),
-    #f8fafc;
+    #f5f8fc;
 }
 
 .solid-health-login__stage {
@@ -49,9 +49,9 @@
   position: relative;
   width: min(980px, 100%);
   overflow: hidden;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dce4ef;
   border-radius: 26px;
-  background: #f8fafc;
+  background: #f5f8fc;
   box-shadow: 0 24px 50px rgba(15, 23, 42, 0.16);
 }
 
@@ -75,7 +75,7 @@
   gap: 12px;
   padding: 24px;
   color: #fff;
-  background: linear-gradient(120deg, #0f172a 0%, #0b4ea2 48%, #fff 100%);
+  background: linear-gradient(120deg, #172c48 0%, #0b4ea2 48%, #fff 100%);
 }
 
 .solid-health-login__brand-icon {
@@ -100,19 +100,6 @@
   letter-spacing: 0.2px;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 .solid-health-login__card {
   position: relative;
   z-index: 1;
@@ -125,7 +112,7 @@
 .solid-health-login__custom > label {
   display: block;
   margin-bottom: 8px;
-  color: #0f172a;
+  color: #172c48;
   font-size: 0.82rem;
   font-weight: 900;
   letter-spacing: 0.2px;
@@ -150,18 +137,16 @@
   text-align: left;
   font: inherit;
   border: 1px solid var(--standalone-line);
-  border-radius: 18px;
-  background: #f8fbff;
-  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.05);
+  border-radius: 12px;
+  background: #fff;
   cursor: pointer;
   transition: transform 80ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
 
-.solid-health-login__provider:hover:not(:disabled) { transform: translateY(-2px); background: #f1f6ff; }
+.solid-health-login__provider:hover:not(:disabled) { background: #f5f8fc; border-color: #275dac; }
 .solid-health-login__provider--active {
-  border-color: #b9d4ff;
-  background: #fff;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15), 0 14px 30px rgba(15, 23, 42, 0.12);
+  border-color: #275dac;
+  background: #dbe8ff;
 }
 
 .solid-health-login__radio {
@@ -175,7 +160,7 @@
   background: #fff;
 }
 
-.solid-health-login__provider--active .solid-health-login__radio { border-color: #1d4ed8; }
+.solid-health-login__provider--active .solid-health-login__radio { border-color: #275dac; }
 .solid-health-login__provider--active .solid-health-login__radio::after {
   content: "";
   position: absolute;
@@ -184,12 +169,12 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: #1d4ed8;
+  background: #275dac;
   transform: translate(-50%, -50%);
 }
 
 .solid-health-login__provider-copy { min-width: 0; display: grid; gap: 2px; }
-.solid-health-login__provider-copy strong { color: #0f172a; font-size: 0.9rem; font-weight: 800; }
+.solid-health-login__provider-copy strong { color: #172c48; font-size: 0.9rem; font-weight: 800; }
 .solid-health-login__provider-copy span {
   overflow: hidden;
   color: var(--standalone-muted);
@@ -207,14 +192,14 @@
   color: var(--standalone-ink);
   font: inherit;
   font-size: 0.88rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border: 1px solid #c1ccdc;
+  border-radius: 10px;
   outline: none;
   background: #fff;
 }
 
 .solid-health-login__input-wrap input:focus {
-  border-color: #b9d4ff;
+  border-color: #275dac;
   box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
 }
 .solid-health-login__input-wrap input[aria-invalid="true"] { border-color: #dc6b65; }
@@ -228,7 +213,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  color: #64748b;
+  color: #52647a;
   font: inherit;
   font-size: 1.1rem;
   line-height: 1;
@@ -276,7 +261,7 @@
 
 .solid-health-login__submit {
   appearance: none;
-  min-height: 42px;
+  min-height: var(--health-target);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -287,9 +272,9 @@
   font-size: 0.88rem;
   font-weight: 800;
   border: 0;
-  border-radius: 14px;
-  background: linear-gradient(120deg, #1d4ed8 0%, #2563eb 100%);
-  box-shadow: 0 12px 26px rgba(37, 99, 235, 0.3);
+  border-radius: 999px;
+  background: #275dac;
+  box-shadow: var(--shadow);
   cursor: pointer;
 }
 
@@ -307,7 +292,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #f8fafc;
+  background: #f5f8fc;
 }
 
 .solid-health-header {
@@ -323,7 +308,7 @@
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 18px;
-  background: linear-gradient(120deg, #0f172a 0%, #0b4ea2 55%, #1d4ed8 100%);
+  background: linear-gradient(120deg, #172c48 0%, #0b4ea2 55%, #275dac 100%);
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
 }
 
@@ -358,7 +343,7 @@
 .solid-health-header__identity {
   max-width: min(640px, 46vw);
   overflow: hidden;
-  color: #f8fafc;
+  color: #f5f8fc;
   font-size: 0.82rem;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -402,7 +387,7 @@
   align-items: center;
   justify-content: center;
   color: #475569;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #dce4ef;
   background: #fff;
   box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.08);
   font-size: 0.76rem;

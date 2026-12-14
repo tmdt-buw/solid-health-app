@@ -8,6 +8,7 @@ type Props = {
   googleToken: string | null;
   onSolidLogout: () => void;
   onGoogleLogout: () => void;
+  onConnectGoogle: () => void;
 
   steps?: TimePoint[];
   calories?: TimePoint[];
@@ -24,7 +25,7 @@ type Profile = {
   avatarDataUrl?: string;
 };
 
-const LS_KEY = "me.profile.v1";
+
 
 const nf0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("en-US", {
@@ -42,15 +43,17 @@ const MePanel: React.FC<Props> = ({
   googleToken,
   onSolidLogout,
   onGoogleLogout,
+  onConnectGoogle,
   steps = [],
   calories = [],
   sleep = [],
   weight = [],
   heartRates = [],
 }) => {
+  const profileKey = `me.profile.v1:${webId}`;
   const [profile, setProfile] = useState<Profile>(() => {
     try {
-      const raw = localStorage.getItem(LS_KEY);
+      const raw = localStorage.getItem(profileKey);
       return raw ? JSON.parse(raw) : { name: "Your name", heightCm: 175 };
     } catch {
       return { name: "Your name", heightCm: 175 };
@@ -58,8 +61,8 @@ const MePanel: React.FC<Props> = ({
   });
 
   useEffect(() => {
-    localStorage.setItem(LS_KEY, JSON.stringify(profile));
-  }, [profile]);
+    localStorage.setItem(profileKey, JSON.stringify(profile));
+  }, [profile, profileKey]);
 
   const fileRef = useRef<HTMLInputElement | null>(null);
   const onPickAvatar = () => fileRef.current?.click();
@@ -91,6 +94,7 @@ const MePanel: React.FC<Props> = ({
   const displayWeightRaw = kpis.weightNow ?? profile.weightManual;
   const displayWeight = displayWeightRaw == null ? undefined : Number(displayWeightRaw);
 
+  const fieldPrefix = React.useId();
   const updateNumber =
     (key: keyof Profile) => (e: React.ChangeEvent<HTMLInputElement>) =>
       setProfile((p) => ({
@@ -100,7 +104,6 @@ const MePanel: React.FC<Props> = ({
 
   return (
     <div className="me-screen">
-      <div className="me-decor" aria-hidden />
 
       {/* Header Card */}
       <div className="me-card header">
@@ -111,7 +114,7 @@ const MePanel: React.FC<Props> = ({
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") onPickAvatar();
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPickAvatar(); }
           }}
         >
           {profile.avatarDataUrl ? (
@@ -134,6 +137,7 @@ const MePanel: React.FC<Props> = ({
         <div className="me-name-row">
           <input
             className="me-name-input"
+            aria-label="Your name"
             value={profile.name}
             onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
             placeholder="Your name"
@@ -166,8 +170,8 @@ const MePanel: React.FC<Props> = ({
 
       <div className="me-card form">
         <div className="me-field">
-          <label>Age</label>
-          <input
+          <label htmlFor={fieldPrefix + "-age"}>Age</label>
+          <input id={fieldPrefix + "-age"}
             type="number"
             inputMode="numeric"
             placeholder="e.g. 30"
@@ -177,8 +181,8 @@ const MePanel: React.FC<Props> = ({
         </div>
 
         <div className="me-field">
-          <label>Height (cm)</label>
-          <input
+          <label htmlFor={fieldPrefix + "-height"}>Height (cm)</label>
+          <input id={fieldPrefix + "-height"}
             type="number"
             inputMode="numeric"
             placeholder="e.g. 175"
@@ -188,8 +192,8 @@ const MePanel: React.FC<Props> = ({
         </div>
 
         <div className="me-field">
-          <label>Weight (kg)</label>
-          <input
+          <label htmlFor={fieldPrefix + "-weight"}>Weight (kg)</label>
+          <input id={fieldPrefix + "-weight"}
             type="number"
             inputMode="decimal"
             step="0.1"
@@ -205,8 +209,8 @@ const MePanel: React.FC<Props> = ({
         </div>
 
         <div className="me-field span-2">
-          <label>Solid WebID</label>
-          <input readOnly value={webId ?? "-"} />
+          <label htmlFor={fieldPrefix + "-webid"}>Solid WebID</label>
+          <input id={fieldPrefix + "-webid"} readOnly value={webId ?? "-"} />
         </div>
       </div>
 
@@ -236,12 +240,11 @@ const MePanel: React.FC<Props> = ({
         <button className="tmdt-btn tmdt-btn--primary" onClick={onSolidLogout}>
           Solid Logout
         </button>
-        <button className="tmdt-btn tmdt-btn--ghost" onClick={onGoogleLogout}>
-          Google Logout
+        <button className="tmdt-btn tmdt-btn--ghost" onClick={googleToken ? onGoogleLogout : onConnectGoogle}>
+          {googleToken ? "Google Logout" : "Connect Google Fit"}
         </button>
       </div>
 
-      <div style={{ height: "var(--nav-h)" }} />
     </div>
   );
 };

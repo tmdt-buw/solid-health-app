@@ -86,36 +86,21 @@ function getHostBridge(): HostAuthBridge | null {
   }
 }
 
+type AuthState = {
+  webId: string | null;
+  podBaseUrl: string | null;
+  solidFetch: SolidFetch | null;
+  providerError: string | null;
+};
+const signedOut: AuthState = { webId: null, podBaseUrl: null, solidFetch: null, providerError: null };
+
 export default function App({
   embedded = false,
   webIdOverride = null,
   language = null,
 }: AppProps) {
-  const [webId, setWebId] = useState<string | null>(null);
-  const [googleToken, setGoogleToken] = useState<string | null>(null);
-  const [podBaseUrl, setPodBaseUrl] = useState<string | null>(null);
-  const [solidFetch, setSolidFetch] = useState<SolidFetch | null>(null);
+  const [auth, setAuth] = useState<AuthState>(signedOut);
   const [embeddedMode, setEmbeddedMode] = useState(embedded);
-  const [providerError, setProviderError] = useState<string | null>(null);
-
-  const [steps, setSteps] = useState<TimePoint[]>([]);
-  const [calories, setCalories] = useState<TimePoint[]>([]);
-  const [sleep, setSleep] = useState<TimePoint[]>([]);
-  const [heartRates, setHeartRates] = useState<TimePoint[]>([]);
-  const [weight, setWeight] = useState<TimePoint[]>([]);
-  const [activeTab, setActiveTab] = useState<Tab>("health");
-
-  const [metricSel, setMetricSel] = useState<Partial<Record<MetricKey, boolean>>>(() => {
-    try {
-      const raw = localStorage.getItem("fitMetricSel");
-      return raw ? JSON.parse(raw) : DEFAULT_SELECTION;
-    } catch {
-      return DEFAULT_SELECTION;
-    }
-  });
-
-  const [scopeStr, setScopeStr] = useState<string>(() => scopesFromSelection(metricSel));
-
   useEffect(() => {
     if (typeof document === "undefined") return;
 
@@ -133,42 +118,32 @@ export default function App({
 
   useEffect(() => {
     let disposed = false;
+    let generation = 0;
     let unsubscribe: (() => void) | undefined;
 
     const applyAuthState = async (state: BridgeState, fetcher?: SolidFetch) => {
       if (disposed) return;
-
+      const current = ++generation;
+      const active = () => !disposed && generation === current;
       if (state.isLoggedIn && state.webId && fetcher) {
-        setWebId(state.webId);
-        setSolidFetch(() => fetcher);
-        setProviderError(null);
-
+        const owner = state.webId;
+        const scopedFetch: SolidFetch = (input, init) => {
+          if (!active()) return Promise.reject(new Error("Solid account changed."));
+          return fetcher(input, init);
+        };
+        setAuth({ webId: owner, podBaseUrl: null, solidFetch: scopedFetch, providerError: null });
         try {
-          const base = await getBasePodUrl(state.webId, fetcher);
-          if (disposed) return;
-
-          console.log("Resolved pod base URL:", base);
-          setPodBaseUrl(base);
-
-          const savedToken = localStorage.getItem("googleToken");
-          if (savedToken) {
-            setGoogleToken(savedToken);
-          }
+          const base = await getBasePodUrl(owner, scopedFetch);
+          if (active()) setAuth({ webId: owner, podBaseUrl: base, solidFetch: scopedFetch, providerError: null });
         } catch (err) {
           console.error("Failed to resolve Pod URL:", err);
-          setPodBaseUrl(null);
-          setProviderError(
-            "Solid login was detected, but the Pod URL could not be determined for this provider."
-          );
+          if (active()) setAuth({ webId: owner, podBaseUrl: null, solidFetch: scopedFetch, providerError: "Solid login was detected, but the Pod URL could not be determined for this provider." });
         }
 
         return;
       }
 
-      setWebId(null);
-      setPodBaseUrl(null);
-      setSolidFetch(null);
-      setProviderError(null);
+      setAuth(signedOut);
     };
 
     const boot = async () => {
@@ -176,11 +151,11 @@ export default function App({
 
       if (bridge) {
         setEmbeddedMode(true);
-        await applyAuthState(bridge.getState(), bridge.getFetch());
-
+        const initial = applyAuthState(bridge.getState(), bridge.getFetch());
         unsubscribe = bridge.subscribe?.((state) => {
           applyAuthState(state, bridge.getFetch());
         });
+        await initial;
         return;
       }
 
@@ -214,6 +189,46 @@ export default function App({
     };
   }, [embedded, webIdOverride]);
 
+  const visible = embedded && webIdOverride && webIdOverride !== auth.webId ? signedOut : auth;
+  return <HealthWorkspace key={visible.webId || "signed-out"} {...visible} embeddedMode={embeddedMode}
+    language={language} onSignedOut={() => setAuth(signedOut)} />;
+}
+
+function HealthWorkspace({ webId, podBaseUrl, solidFetch, providerError, embeddedMode, language, onSignedOut }:
+  AuthState & { embeddedMode: boolean; language: string | null; onSignedOut: () => void }) {
+  const tokenKey = `health.googleToken:${webId}`;
+  const selectionKey = `health.metricSelection:${webId}`;
+  const [googleToken, setGoogleToken] = useState<string | null>(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(tokenKey) || "null");
+      return webId && saved?.expiresAt > Date.now() && typeof saved.token === "string" ? saved.token : null;
+    } catch { return null; }
+  });
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
+  const active = React.useRef(false);
+  useEffect(() => {
+    active.current = true;
+    localStorage.removeItem("googleToken");
+    return () => { active.current = false; };
+  }, []);
+  const [steps, setSteps] = useState<TimePoint[]>([]);
+  const [calories, setCalories] = useState<TimePoint[]>([]);
+  const [sleep, setSleep] = useState<TimePoint[]>([]);
+  const [heartRates, setHeartRates] = useState<TimePoint[]>([]);
+  const [weight, setWeight] = useState<TimePoint[]>([]);
+  const [activeTab, setActiveTab] = useState<Tab>("health");
+
+  const [metricSel, setMetricSel] = useState<Partial<Record<MetricKey, boolean>>>(() => {
+    try {
+      const raw = localStorage.getItem(selectionKey);
+      return raw ? JSON.parse(raw) : DEFAULT_SELECTION;
+    } catch {
+      return DEFAULT_SELECTION;
+    }
+  });
+
+  const [scopeStr, setScopeStr] = useState<string>(() => scopesFromSelection(metricSel));
+
   const loadAll = useCallback(async (
     baseUrl: string,
     fetcher: SolidFetch,
@@ -245,16 +260,16 @@ export default function App({
   }, []);
 
   useEffect(() => {
-    if (!webId || !podBaseUrl || !googleToken || !solidFetch) return;
+    if (!webId || !podBaseUrl || !solidFetch) return;
 
     (async () => {
       try {
-        if (LEGACY_GOOGLE_SYNC_ENABLED) await syncGoogleToPod(podBaseUrl, googleToken, metricSel, solidFetch);
+        if (googleToken && LEGACY_GOOGLE_SYNC_ENABLED) await syncGoogleToPod(podBaseUrl, googleToken, metricSel, solidFetch);
       } catch (e) {
         console.warn("Sync after login failed:", e);
       }
 
-      await loadAll(podBaseUrl, solidFetch, metricSel);
+      if (active.current) await loadAll(podBaseUrl, solidFetch, metricSel);
     })();
   }, [webId, podBaseUrl, googleToken, metricSel, solidFetch, loadAll]);
 
@@ -280,7 +295,7 @@ export default function App({
   };
 
   const handleLogout = async () => {
-    localStorage.removeItem("googleToken");
+    sessionStorage.removeItem(tokenKey);
     setGoogleToken(null);
 
     if (embeddedMode) {
@@ -292,24 +307,17 @@ export default function App({
     }
 
     await session.logout({ logoutType: "app" });
-    setWebId(null);
-    setPodBaseUrl(null);
-    setSolidFetch(null);
-    setProviderError(null);
+    onSignedOut();
   };
 
   const loginWithGoogle = useGoogleLogin({
     scope: scopeStr,
-    onSuccess: async (resp) => {
+    onSuccess: (resp) => {
+      if (!active.current || !webId) return;
       const token = resp.access_token;
+      sessionStorage.setItem(tokenKey, JSON.stringify({ token, expiresAt: Date.now() + resp.expires_in * 1000 }));
       setGoogleToken(token);
-      localStorage.setItem("googleToken", token);
-      localStorage.setItem("fitMetricSel", JSON.stringify(metricSel));
-
-      if (podBaseUrl && solidFetch) {
-        if (LEGACY_GOOGLE_SYNC_ENABLED) await syncGoogleToPod(podBaseUrl, token, metricSel, solidFetch);
-        await loadAll(podBaseUrl, solidFetch, metricSel);
-      }
+      setConnectingGoogle(false);
     },
     onError: (err) => console.error("Google login failed:", err),
   });
@@ -322,7 +330,7 @@ export default function App({
 
     setMetricSel((prev) => {
       const next = { ...prev, [metric]: false };
-      localStorage.setItem("fitMetricSel", JSON.stringify(next));
+      localStorage.setItem(selectionKey, JSON.stringify(next));
       return next;
     });
 
@@ -347,12 +355,12 @@ export default function App({
 
   const disconnectGoogle = async () => {
     setGoogleToken(null);
-    localStorage.removeItem("googleToken");
+    sessionStorage.removeItem(tokenKey);
   };
 
   const startGoogleLoginWith = (sel: Partial<Record<MetricKey, boolean>>) => {
     setMetricSel(sel);
-    localStorage.setItem("fitMetricSel", JSON.stringify(sel));
+    localStorage.setItem(selectionKey, JSON.stringify(sel));
     const s = scopesFromSelection(sel);
     setScopeStr(s);
     setTimeout(() => loginWithGoogle(), 0);
@@ -425,11 +433,11 @@ export default function App({
     );
   }
 
-  if (webId && !googleToken) {
+  if (connectingGoogle) {
     const googleConnectContent = (
       <GoogleConnectScreen
         initial={metricSel}
-        onCancel={handleLogout}
+        onCancel={() => setConnectingGoogle(false)}
         onConfirm={startGoogleLoginWith}
       />
     );
@@ -440,6 +448,7 @@ export default function App({
 
   const appContent = (
     <div className={`app-shell${embeddedMode ? " app-shell--embedded" : ""}`}>
+      <div className="health-view">
         <Routes>
           <Route
             index
@@ -459,6 +468,7 @@ export default function App({
                   googleToken={googleToken}
                   onSolidLogout={handleLogout}
                   onGoogleLogout={disconnectGoogle}
+                  onConnectGoogle={() => setConnectingGoogle(true)}
                   steps={steps}
                   calories={calories}
                   sleep={sleep}
@@ -480,6 +490,7 @@ export default function App({
             }
           />
         </Routes>
+      </div>
 
       <BottomNav active={activeTab} onChange={setActiveTab} />
     </div>

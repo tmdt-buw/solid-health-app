@@ -1,38 +1,61 @@
-.bottom-nav{
-  position: fixed;
-  left: 0; right: 0; bottom: 0;
+.solid-health-app .bottom-nav {
+  position: relative;
   height: var(--nav-h);
-  display:grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 8px 14px;
-
-  background: rgba(248, 250, 252, 0.92);
-  backdrop-filter: blur(8px);
-  border-top: 1px solid var(--border);
-  box-shadow: 0 -10px 30px rgba(15,23,42,.06);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 10rem));
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   z-index: 50;
 }
 
-.bn-item{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap: 4px;
+.solid-health-app .app-shell--embedded {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.solid-health-app .app-shell--embedded .health-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+}
+
+.solid-health-app .app-shell--embedded .bottom-nav {
+  flex: none;
+  width: min(360px, calc(100% - 24px));
+  margin: 8px auto 12px;
+}
+
+.solid-health-app .bn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
   background: transparent;
   border: none;
-  border-radius: 14px;
+  border-radius: 12px;
+  font: inherit;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--muted);
-  cursor:pointer;
+  cursor: pointer;
 }
-.bn-item:hover{
-  background: var(--primary-ghost);
+
+.solid-health-app .bn-item svg {
+  width: 60px;
+  height: 30px;
+  padding: 4px 0;
+  border-radius: 999px;
 }
-.bn-item.active{
-  color: var(--primary);
-  background: var(--primary-ghost);
-  box-shadow: inset 0 0 0 1px #c5dbff;
-}
+
+.solid-health-app .bn-item:hover svg { background: var(--border); }
+.solid-health-app .bn-item.active { color: var(--primary-hover); }
+.solid-health-app .bn-item.active svg { background: var(--primary-ghost); }

@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import { TimePoint } from "../utils/loadFitDataFromPod";
 import { MetricKey } from "../utils/metricFiles";
+import { useI18n } from "../i18n";
 import "./metric-detail.css";
 
 type Metric = "steps" | "calories" | "sleep" | "heartRate" | "weight";
@@ -40,6 +41,7 @@ const keyMonth = (date: Date) =>
 export default function MetricDetail({ dataMap, onDeleteMetric, onDisconnectGoogle }: Props) {
   const params = useParams<{ metric: string }>();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const [mode, setMode] = useState<"day" | "week" | "month">("day");
 
   const metric: Metric = useMemo(() => {
@@ -101,41 +103,98 @@ export default function MetricDetail({ dataMap, onDeleteMetric, onDisconnectGoog
           ? "#a855f7"
           : "#ef4444";
 
-  const askDelete = async () => {
-    if (!onDeleteMetric) return;
-    const ok = window.confirm(`Delete all stored ${title} data from your Pod?`);
-    if (!ok) return;
-    await onDeleteMetric(metric as MetricKey);
-    navigate(-1);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  const [action, setAction] = useState<"delete" | "disconnect" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // A browser history change must not carry a confirmation to another metric.
+  React.useLayoutEffect(() => {
+    setAction(null);
+    setFailed(false);
+  }, [metric]);
+
+  React.useLayoutEffect(() => {
+    const node = dialog.current;
+    if (!node || !action) return;
+    node.showModal();
+    // Closing before unmount returns focus to the button that opened the dialog.
+    return () => node.close();
+  }, [action]);
+
+  const confirm = async () => {
+    const node = dialog.current;
+    if (!node?.open || busy || !action) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (action === "delete") await onDeleteMetric?.(metric as MetricKey);
+      else await onDisconnectGoogle?.();
+      if (node.isConnected) {
+        setAction(null);
+        navigate(-1);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const disconnect = async () => {
-    if (!onDisconnectGoogle) return;
-    const ok = window.confirm("Disconnect Google Fit? New data will no longer be synchronized.");
-    if (!ok) return;
-    await onDisconnectGoogle();
-    navigate(-1);
+  const dismiss = () => {
+    if (busy) return;
+    setAction(null);
+    setFailed(false);
   };
+  const actionLabel = t(action === "delete" ? "Delete data" : "Disconnect Google");
 
   return (
     <div className="mdetail">
       <div className="mdetail-header">
-        <button className="mdetail-back" onClick={() => navigate(-1)}>&larr;</button>
+        <button className="mdetail-back" aria-label="Back" onClick={() => navigate(-1)}>&larr;</button>
         <div>
           <div className="mdetail-title">{title}</div>
           <div className="mdetail-sub">Last 90 days</div>
         </div>
 
         <div className="mdetail-actions">
-          <button className="btn ghost" onClick={disconnect}>Disconnect Google</button>
-          <button className="btn danger" onClick={askDelete}>Delete data</button>
+          <button className="btn ghost" disabled={!onDisconnectGoogle} onClick={() => setAction("disconnect")}>Disconnect Google</button>
+          <button className="btn danger" disabled={!onDeleteMetric} onClick={() => setAction("delete")}>Delete data</button>
         </div>
       </div>
 
+      {action && (
+        <dialog
+          ref={dialog}
+          className="mdetail-confirm"
+          translate="no"
+          aria-labelledby={titleId}
+          aria-describedby={descriptionId}
+          aria-busy={busy}
+          onCancel={(event) => { event.preventDefault(); dismiss(); }}
+        >
+          <h2 id={titleId}>{actionLabel}</h2>
+          <p id={descriptionId}>
+            {action === "delete"
+              ? <><strong>{t(title)}</strong><br />{t("Delete all stored data for this metric from your Pod?")}</>
+              : t("Disconnect Google Fit? New data will no longer be synchronized.")}
+          </p>
+          {failed && <p role="alert">{t("The action failed. Please try again.")}</p>}
+          <div className="mdetail-actions">
+            <button type="button" className="btn ghost" disabled={busy} onClick={dismiss}>{t("Cancel")}</button>
+            <button type="button" className="btn danger" disabled={busy} onClick={confirm}>
+              {busy ? t("Loading...") : actionLabel}
+            </button>
+          </div>
+        </dialog>
+      )}
+
       <div className="mdetail-tabs">
-        <button className={mode === "day" ? "active" : ""} onClick={() => setMode("day")}>Day</button>
-        <button className={mode === "week" ? "active" : ""} onClick={() => setMode("week")}>Week</button>
-        <button className={mode === "month" ? "active" : ""} onClick={() => setMode("month")}>Month</button>
+        <button aria-pressed={mode === "day"} className={mode === "day" ? "active" : ""} onClick={() => setMode("day")}>Day</button>
+        <button aria-pressed={mode === "week"} className={mode === "week" ? "active" : ""} onClick={() => setMode("week")}>Week</button>
+        <button aria-pressed={mode === "month"} className={mode === "month" ? "active" : ""} onClick={() => setMode("month")}>Month</button>
       </div>
 
       <div className="mdetail-chart">

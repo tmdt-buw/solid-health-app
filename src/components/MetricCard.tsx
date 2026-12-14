@@ -66,7 +66,19 @@ const MetricCard: React.FC<MetricCardProps> = ({
   const sleepPct = Math.max(0, Math.min(100, (lastSleepVal / sleepGoalHrs) * 100));
 
   return (
-    <div className="metric-card-full" onClick={onClick}>
+    <div
+      className="metric-card-full"
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget || !onClick) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+    >
       <div className="metric-card-header">
         <div className="metric-card-title">{title}</div>
         <div className="metric-card-date">{date}</div>
